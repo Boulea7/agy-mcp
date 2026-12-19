@@ -1,209 +1,100 @@
-# agy-mcp (English)
+# agy-mcp (Русский)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](../pyproject.toml)
 [![CI](https://github.com/Boulea7/agy-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Boulea7/agy-mcp/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/tests-560%20passed-brightgreen.svg)](https://github.com/Boulea7/agy-mcp/actions/workflows/ci.yml)
 
-Languages: [`简体中文`](../README.md) · [`繁體中文`](README_ZH-TW.md) · [`日本語`](README_JA.md)
+[简体中文](../README.md) · [繁體中文](README_ZH-TW.md) · English · [日本語](README_JA.md) · [Русский](README_RU.md)
 
-> Wraps Google **Antigravity CLI** (`agy`) as 11 typed MCP tools any MCP
-> client (Claude Code / OpenAI Codex / Cursor / Cline / Continue …) can
-> call directly. Ships with optional Skill bundles that teach
-> skill-aware platforms *when* to delegate and *which mode* to use.
+Ask Google Antigravity CLI (`agy`) to review code from your MCP client. Get a reply in one call or start a background job and follow its progress by `job_id`.
 
----
+`MCP → agymcp (stdio) → bridge → agy / gemini`
 
-## Quickstart
+## Install and test locally
+
+Start with Python 3.11+ and [uv](https://astral.sh/uv/). Install Google's `agy` separately, check that `agy --version` works, then run `agy` to sign in interactively.
 
 ```bash
-# 1. Install uv if you don't have it
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# 2. Install agy-mcp (from PyPI)
 uv tool install agy-mcp
-
-# 3. Register the MCP server (Claude Code shown; others below)
-claude mcp add agy -s user --transport stdio -- agymcp
-
-# 4. (Optional) install SKILLs so Claude / Codex / Antigravity learn when to call
-agy-install-skill --target all
-
-# 5. Verify (no real agy API calls)
 agy-doctor
+agy-bridge --cd . --PROMPT "Review README.md" --mode review --backend agy --dry-run --debug
 ```
 
-<details>
-<summary><strong>Let your local agent install it</strong> (recommended: paste the prompt below into Claude Code / Codex — it will read, execute, and verify)</summary>
+Check both `healthy` and the `auth` entry. A successful dry run returns `success=true` and a redacted `command_preview`. Neither check calls the model or verifies available quota.
 
-````text
-Please install the open-source MCP `agy-mcp` for me. Concretely:
+## Connect a client
 
-1. Install this repo's console scripts (agymcp / agy-bridge /
-   agy-doctor / agy-install-skill) with `uv tool`. If `uv` is missing,
-   first run `curl -LsSf https://astral.sh/uv/install.sh | sh`.
-2. Register the agy MCP server with the agent platform you are
-   currently running on:
-   - If you are Claude Code, run:
-     `claude mcp add agy -s user --transport stdio -- agymcp`
-     then confirm with `claude mcp list` that `agy: ✓ Connected`.
-   - If you are OpenAI Codex CLI, append this to
-     `~/.codex/config.toml`:
-     ```toml
-     [mcp_servers.agy]
-     command = "agymcp"
-     args = []
-     ```
-     and restart the Codex session so it takes effect.
-3. Install the collaboration SKILL (so this platform knows when to
-   delegate to agy): call the just-exposed `agy_install_skill` MCP
-   tool with `targets=["all"], scope="user"`. It writes to
-   `~/.claude/skills/`, `~/.agents/skills/`, and `~/.agy/skills/`.
-   Tell me to restart the window so the SKILL is picked up.
-4. Verify by calling the `agy_doctor` MCP tool and pasting the full
-   JSON back to me. Expect `healthy=true` with the main checks
-   `ok=true`. If the `auth` check shows "not logged in", tell me to
-   run `agy --version` once manually to trigger the OAuth flow, then
-   call `agy_doctor` again.
-5. Install source defaults to PyPI: `uv tool install agy-mcp`. Switch
-   to `git+https://github.com/Boulea7/agy-mcp.git` or local
-   `--from <absolute project path>` only if I point you at an
-   unreleased branch or a local clone.
+Register the server in Claude Code and check the connection.
 
-Constraints:
-- Don't push anything, don't edit my .gitconfig.
-- Until I confirm, don't make real `agy` model calls (doctor /
-  dry-run only).
-- Briefly describe each write step before doing it and wait for my
-  nod; if your current permission mode allows acceptEdits, just
-  proceed.
+```bash
+claude mcp add agy -s user --transport stdio -- agymcp
+claude mcp list
+```
 
-Report a one-liner per step. After everything is done, give me a
-4-line summary: where it landed, whether all 11 MCP tools are
-exposed, where the SKILL files live, and what remains optional.
-````
+For Codex, add or update this section in `~/.codex/config.toml` and restart the session. Cursor, Cline and Continue can also launch `agymcp` over stdio.
 
-</details>
+```toml
+[mcp_servers.agy]
+command = "agymcp"
+args = []
+```
+
+Call `agy_doctor` in your client, then call `agy` with the arguments below. Replace `cd` with the absolute project path. Remove `dry_run` only when ready to share project content with the model. Live requests can use quota. `agy_start` has no dry run.
+
+The default `auto` mode can fall back to Gemini CLI if `agy` is unavailable. The example selects the backend explicitly to prevent switching.
+
+```json
+{
+  "PROMPT": "Review README.md for missing setup steps. Report findings only.",
+  "cd": "/path/to/project",
+  "backend": "agy",
+  "mode": "review",
+  "dry_run": true
+}
+```
+
+Optional skills help agents choose a mode. Check destinations with `agy-install-skill --list-targets`, then install only what you need, e.g. `agy-install-skill --target codex`.
+
+| `--target` | `--scope user` |
+|---|---|
+| `claude` | `~/.claude/skills/` |
+| `codex` | `~/.agents/skills/` |
+| `antigravity` | `~/.agy/skills/` |
 
 <details>
-<summary><strong>Other MCP clients</strong></summary>
+<summary>Installation prompt for a local agent</summary>
 
-- **OpenAI Codex CLI** — append to `~/.codex/config.toml`:
-  ```toml
-  [mcp_servers.agy]
-  command = "agymcp"
-  args = []
-  ```
-  Restart the Codex session.
-- **Cursor / Cline / Continue / other MCP clients** — add a server
-  with name=`agy`, command=`agymcp`, transport=stdio in the client's
-  MCP config. Each client's exact syntax differs; see its docs.
+> Install agy-mcp from PyPI with uv tool and register agymcp in this client. Explain file changes before writing and preserve existing settings. Run only doctor and a dry run. Report whether all 11 tools are visible, the auth check and remaining steps. Ask which platform to target before installing skills.
 
 </details>
-
-Full install + troubleshooting → [`installation.md`](installation.md).
-
----
-
-## What it is
-
-A wrapper that turns Google's new Antigravity CLI (`agy`) into a
-collaboration backend any MCP client can call. Two equivalent paths:
-
-- **MCP server**: `agymcp` exposes 11 typed JSON tools over FastMCP
-  stdio with stable pydantic envelopes. **Any MCP client.**
-- **Skill bundles**: install into `~/.claude/skills/`,
-  `~/.agents/skills/`, `~/.agy/skills/`. Teach the agent *when* to
-  delegate, *which mode* to use, and which safety rules to follow.
-  **Only Claude Code / OpenAI Codex / Antigravity.**
-- **Shared backend**: both paths share the same `bridge.py` → adapter
-  → safety policy → worktree pipeline, so behaviour is identical.
-
-> Outside `agy_doctor` and `--dry-run` paths, `agy` / `agy_start`
-> spawn real `agy --print` and may consume Antigravity request quota.
-> The project wraps, routes, isolates, and audits the CLI; it does
-> not reimplement the `agy` API.
 
 ## 11 MCP tools
 
 | Tool | Purpose |
 |---|---|
-| `agy` | Synchronous one-shot call (PROMPT / cd / sandbox / SESSION_ID + `mode` / `backend` / `output_protocol` / `worktree` / `allow_write` / `extra_env`) |
-| `agy_continue` | Resume a prior `SESSION_ID` |
-| `agy_start` | Background long job; returns `job_id` immediately |
-| `agy_status` | Poll job state: running / completed / failed / cancelled / upstream_error; `job_id` may be a unique prefix |
-| `agy_read` | Read job event stream (raw / claude / codex protocols); `job_id` may be a unique prefix |
-| `agy_result` | Fetch a finished job result; omitting `job_id` returns the latest finished job; passed ids may be unique prefixes |
-| `agy_cancel` | Cross-platform process-group cancel; `job_id` may be a unique prefix |
+| `agy` | Send `PROMPT` synchronously in directory `cd` |
+| `agy_continue` | Resume a conversation by `SESSION_ID` |
+| `agy_start` | Start a background job and return its `job_id` |
+| `agy_status` | Check job status (`running`, `completed`, `failed`, `cancelled`, `upstream_error`, `unknown`) |
+| `agy_read` | Read events (`raw`, `claude`, `codex`) |
+| `agy_result` | Get the result, defaulting to the last finished job |
+| `agy_cancel` | Stop the job's process group |
 | `agy_sessions` | List recent sessions |
-| `agy_doctor` | Env + auth + capability probe (no secrets) |
-| `agy_install_skill` | Install SKILL bundles into Claude / Codex / Antigravity dirs |
-| `agy_purge` | Prune local session-store directories (refuses `days <= 0`) |
+| `agy_doctor` | Check environment, auth indicators and CLI capabilities |
+| `agy_install_skill` | Install collaboration skills |
+| `agy_purge` | Prune old local sessions (`days > 0`) |
 
-## When to use / When NOT to use
+Status, read, result and cancel accept a unique prefix of `job_id`.
 
-| Situation | Path |
-|---|---|
-| Q&A answerable from open context | Don't delegate, just answer |
-| Second opinion on a bug hypothesis | `agy(..., mode="review")` |
-| Diff for review | `agy(..., mode="prototype")` (no `allow_write`) |
-| Apply a reviewed diff | `agy(..., mode="execute", allow_write=True)` (auto worktree) |
-| Multi-hour refactor | `agy_start(..., mode="long")` then poll |
-| Anything needing the Anthropic / OpenAI conversation state | Don't delegate — `agy` is a separate model with its own context |
+## Modes and write access
 
-## Safety floor
+`agy` has its own conversation. Use `review` to check a hypothesis, `prototype` to request a patch for review, or `agy_start` with `mode="long"` for extended work.
 
-- Every error / log / response field passes through
-  `SafetyPolicy.redact`: `/Users/<u>/` → `~/`; PEM / JWT / AKID /
-  Bearer / Authz are all scrubbed.
-- `mode=execute` mutations require explicit `allow_write=True`;
-  destructive prompts are refused even with the flag.
-- `execute` mode refuses prompts that read or mention `~/.ssh`,
-  `~/.aws/credentials`, browser cookie stores, OS keychain.
-- `mode=execute + allow_write` defaults to `worktree=True`
-  (overridable via `~/.config/agy-mcp/config.toml` or
-  `AGY_MCP_WORKTREE_DEFAULT=0`).
-- Never writes under `~/.gemini/` (Antigravity's own state dir);
-  the user-scope antigravity SKILL lands under `~/.agy/skills/`.
+`execute` requires explicit `allow_write=true` and uses a separate Git worktree by default. Review changes before merging. Prompt filtering, log redaction and worktrees provide no OS sandbox. Keep secrets out of prompts.
 
-Full threat model and the explicit "what is NOT defended" list →
-[`security.md`](security.md).
+## Reference
 
-## Project-side snippets
-
-Drop into the repo's `CLAUDE.md` / `AGENTS.md` so every session in
-that repo knows when to call `agy`:
-
-- [`prompts/CLAUDE.md`](../prompts/CLAUDE.md) — Claude Code collaboration protocol
-- [`prompts/AGENTS.md`](../prompts/AGENTS.md) — OpenAI Codex collaboration protocol
-- [`prompts/antigravity-system.md`](../prompts/antigravity-system.md) — system prompt suggestion for the `agy` side
-
-## Documentation
-
-| File | Contents |
-|---|---|
-| [`installation.md`](installation.md) | Install + Claude Code / Codex registration + SKILL + verification |
-| [`architecture.md`](architecture.md) | Module map (caller / MCP server / bridge / supervisor / adapter / safety) |
-| [`output-strategy.md`](output-strategy.md) | Hybrid backend: stdout + klog + transcript.jsonl + protocol translator |
-| [`README_ZH-TW.md`](README_ZH-TW.md) | Traditional Chinese README |
-| [`README_JA.md`](README_JA.md) | Japanese README |
-| [`security.md`](security.md) | Threat model, defence catalogue, explicit non-defences |
-| [`cli-capabilities.md`](cli-capabilities.md) | Live `agy --help` + capability matrix |
-| [`examples.md`](examples.md) | 7 end-to-end scenarios |
-| [`comparison-with-cli-wrappers.md`](comparison-with-cli-wrappers.md) | Stream-json passthrough vs Hybrid backend wrapper patterns |
-| [`release.md`](release.md) | PyPI trusted publishing + GitHub Release manual (one-time setup + routine flow) |
-| [`../CHANGELOG.md`](../CHANGELOG.md) | Version history (Keep a Changelog) |
-
-## Development
-
-```bash
-uv sync
-uv run pytest        # full test suite
-uv run agymcp        # FastMCP stdio server (manual testing)
-uv run agy-bridge --cd . --PROMPT "Hello" --mode ask --dry-run --debug
-uv run agy-doctor    # environment and auth probe
-```
-
-## License
-
-[MIT](../LICENSE).
+- [Installation and troubleshooting](installation.md) · [Examples](examples.md) · [Security limits](security.md)
+- [Architecture](architecture.md) · [Output protocols](output-strategy.md) · [CLI capabilities](cli-capabilities.md) · [Wrapper comparison](comparison-with-cli-wrappers.md)
+- [Claude Code](../prompts/CLAUDE.md) · [Codex](../prompts/AGENTS.md) · [Antigravity](../prompts/antigravity-system.md)
+- [Contributing](../CONTRIBUTING.md) · [Releases](release.md) · [Changelog](../CHANGELOG.md) · [MIT](../LICENSE)

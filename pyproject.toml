@@ -111,12 +111,14 @@ include = [
     "docs/output-strategy.md",
     "docs/README_EN.md",
     "docs/README_JA.md",
+    "docs/README_RU.md",
     "docs/README_ZH-TW.md",
     "docs/release.md",
     "docs/security.md",
     "README.md",
     "LICENSE",
     "CHANGELOG.md",
+    "CONTRIBUTING.md",
     "pyproject.toml",
 ]
 exclude = [
