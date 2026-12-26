@@ -1,10 +1,10 @@
 # agy-mcp
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)][license]
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)][pyproject]
 [![CI](https://github.com/Boulea7/agy-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Boulea7/agy-mcp/actions/workflows/ci.yml)
 
-简体中文 · [繁體中文](docs/README_ZH-TW.md) · [English](docs/README_EN.md) · [日本語](docs/README_JA.md) · [Русский](docs/README_RU.md)
+简体中文 · [繁體中文][zh-tw] · [English][en] · [日本語][ja] · [Русский][ru]
 
 通过 MCP 把代码审查交给 Google Antigravity CLI（`agy`）。短任务直接取回结果，长任务可以先拿到 `job_id`，再查看进度。
 
@@ -94,7 +94,27 @@ args = []
 
 ## 参考资料
 
-- [安装与排错](docs/installation.md) · [示例](docs/examples.md) · [安全边界](docs/security.md)
-- [架构](docs/architecture.md) · [输出协议](docs/output-strategy.md) · [CLI 能力](docs/cli-capabilities.md) · [封装方式对比](docs/comparison-with-cli-wrappers.md)
-- [Claude Code](prompts/CLAUDE.md) · [Codex](prompts/AGENTS.md) · [Antigravity](prompts/antigravity-system.md)
-- [贡献指南](CONTRIBUTING.md) · [发布](docs/release.md) · [Changelog](CHANGELOG.md) · [MIT](LICENSE)
+- [安装与排错][installation] · [示例][examples] · [安全边界][security]
+- [架构][architecture] · [输出协议][output-strategy] · [CLI 能力][cli-capabilities] · [封装方式对比][comparison-with-cli-wrappers]
+- [Claude Code][claude] · [Codex][agents] · [Antigravity][antigravity-system]
+- [贡献指南][contributing] · [发布][release] · [Changelog][changelog] · [MIT][license]
+
+[license]: https://github.com/Boulea7/agy-mcp/blob/main/LICENSE
+[pyproject]: https://github.com/Boulea7/agy-mcp/blob/main/pyproject.toml
+[zh-tw]: https://github.com/Boulea7/agy-mcp/blob/main/docs/README_ZH-TW.md
+[en]: https://github.com/Boulea7/agy-mcp/blob/main/docs/README_EN.md
+[ja]: https://github.com/Boulea7/agy-mcp/blob/main/docs/README_JA.md
+[ru]: https://github.com/Boulea7/agy-mcp/blob/main/docs/README_RU.md
+[installation]: https://github.com/Boulea7/agy-mcp/blob/main/docs/installation.md
+[examples]: https://github.com/Boulea7/agy-mcp/blob/main/docs/examples.md
+[security]: https://github.com/Boulea7/agy-mcp/blob/main/docs/security.md
+[architecture]: https://github.com/Boulea7/agy-mcp/blob/main/docs/architecture.md
+[output-strategy]: https://github.com/Boulea7/agy-mcp/blob/main/docs/output-strategy.md
+[cli-capabilities]: https://github.com/Boulea7/agy-mcp/blob/main/docs/cli-capabilities.md
+[comparison-with-cli-wrappers]: https://github.com/Boulea7/agy-mcp/blob/main/docs/comparison-with-cli-wrappers.md
+[claude]: https://github.com/Boulea7/agy-mcp/blob/main/prompts/CLAUDE.md
+[agents]: https://github.com/Boulea7/agy-mcp/blob/main/prompts/AGENTS.md
+[antigravity-system]: https://github.com/Boulea7/agy-mcp/blob/main/prompts/antigravity-system.md
+[contributing]: https://github.com/Boulea7/agy-mcp/blob/main/CONTRIBUTING.md
+[release]: https://github.com/Boulea7/agy-mcp/blob/main/docs/release.md
+[changelog]: https://github.com/Boulea7/agy-mcp/blob/main/CHANGELOG.md

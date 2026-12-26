@@ -36,5 +36,5 @@ uv run agy-bridge --cd . --PROMPT "Review README.md" --mode review --dry-run --d
 
 - 说明要解决的问题、复现方法、改动前后的结果和实际执行的检查。明确区分模拟 CLI、预演和真实调用。
 - 改动工具字段时，检查旧客户端的默认值、错误响应和 [调用示例](docs/examples.md)。涉及写入权限时，覆盖拒绝写入和工作树创建失败两种情况。
-- 文档改动请检查五种语言的导航、参数名和相对路径，运行 `git diff --check`。根 README 同时用作包说明。
+- 文档改动请检查五种语言的导航、参数名和文件路径，运行 `git diff --check`。根 README 也会显示在 PyPI 上。请在文末用完整的 GitHub 链接引用仓库文件，其他文档可使用相对路径。
 - 仓库文档与源码发行包的文件列表有区别。如需调整发行内容，请同时核对 [Hatch 配置](pyproject.toml)、[产物检查器](scripts/check_release_artifacts.py) 和 [发行测试](tests/test_release_artifacts.py)。详见[发布手册](docs/release.md)。
